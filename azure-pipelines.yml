@@ -77,7 +77,7 @@ resources:
     type: github
     endpoint: ukho
     name: ukho/devops-trigger-adds-autotest-pipeline
-    ref: refs/heads/main 
+    ref: refs/heads/feature/320340-update-autotest-pipeline-for-s57/s100-tests
 
 stages:
   - stage: VulnerabilityChecks
@@ -154,43 +154,43 @@ stages:
       parameters:
         Container: ${{ variables.Container }}
         SdkVersion: $(SdkVersion)
-  - stage: Devdeploy
-    dependsOn:
-    - BuildTestPublish
-    displayName: "Dev deploy (inc terraform, webapp deploy)"
-    variables:
-      - name: "AzureADConfiguration.TenantId"
-        value: $(AzureADConfigurationTenantId)
-      - name: "AzureADConfiguration.ClientId"
-        value: $(AzureADConfigurationClientId)
-      - name: "AzureADConfiguration.AutoTestClientId"
-        value: $(AzureADConfigurationAutoTestClientId)
-      - name: "AzureADConfiguration.ClientSecret"
-        value: $(AzureADConfigurationClientSecret)
-      - name: "AzureADConfiguration.AutoTestClientIdNoRole"
-        value: $(AzureADConfigurationAutoTestClientIdNoRole)
-      - name: "AzureADConfiguration.ClientSecretNoRole"
-        value: $(AzureADConfigurationClientSecretNoRole)
-      - name: "OverrideConfigurationPath"
-        value: '/home/site/wwwroot/override-configurations'
-      - name: "Port"
-        value: '8080'
-    jobs:
-      - template: Deployment/templates/app-deploy.yml
-        parameters:
-          Environment: "Dev"
-          ContinueEvenIfResourcesAreGettingDestroyed: ${{ parameters.ContinueEvenIfResourcesAreGettingDestroyed }}
-          AzureSubscription: "ShopFacade-Dev-A.011.15.12"
-          Container: ${{variables.Container}} 
-          RunTests: true
-          AgentPoolNameApp: ${{ variables.DeploymentPool }}
-          SdkVersion: $(SdkVersion)          
+  # - stage: Devdeploy
+  #   dependsOn:
+  #   - BuildTestPublish
+  #   displayName: "Dev deploy (inc terraform, webapp deploy)"
+  #   variables:
+  #     - name: "AzureADConfiguration.TenantId"
+  #       value: $(AzureADConfigurationTenantId)
+  #     - name: "AzureADConfiguration.ClientId"
+  #       value: $(AzureADConfigurationClientId)
+  #     - name: "AzureADConfiguration.AutoTestClientId"
+  #       value: $(AzureADConfigurationAutoTestClientId)
+  #     - name: "AzureADConfiguration.ClientSecret"
+  #       value: $(AzureADConfigurationClientSecret)
+  #     - name: "AzureADConfiguration.AutoTestClientIdNoRole"
+  #       value: $(AzureADConfigurationAutoTestClientIdNoRole)
+  #     - name: "AzureADConfiguration.ClientSecretNoRole"
+  #       value: $(AzureADConfigurationClientSecretNoRole)
+  #     - name: "OverrideConfigurationPath"
+  #       value: '/home/site/wwwroot/override-configurations'
+  #     - name: "Port"
+  #       value: '8080'
+  #   jobs:
+  #     - template: Deployment/templates/app-deploy.yml
+  #       parameters:
+  #         Environment: "Dev"
+  #         ContinueEvenIfResourcesAreGettingDestroyed: ${{ parameters.ContinueEvenIfResourcesAreGettingDestroyed }}
+  #         AzureSubscription: "ShopFacade-Dev-A.011.15.12"
+  #         Container: ${{variables.Container}} 
+  #         RunTests: true
+  #         AgentPoolNameApp: ${{ variables.DeploymentPool }}
+  #         SdkVersion: $(SdkVersion)          
 
   - stage: vNextIatdeploy
-    dependsOn:
-    - Devdeploy
+    # dependsOn:
+    # - Devdeploy
     displayName: "vNextIat Deploy (inc terraform, webapp deploy)"
-    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/develop'))
+    # condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/develop'))
     variables:
       - name: "AzureADConfiguration.TenantId"
         value: $(AzureADConfigurationTenantId)
@@ -216,40 +216,40 @@ stages:
           AgentPoolNameApp: ${{ variables.DeploymentPool }}
           SdkVersion: $(SdkVersion)
 
-  - stage: vNextE2Edeploy
-    dependsOn:
-    - vNextIatdeploy
-    displayName: "vNextE2E Deploy (inc terraform, webapp deploy)"
-    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/develop'))
-    variables:
-      - name: "AzureADConfiguration.TenantId"
-        value: $(AzureADConfigurationTenantId)
-      - name: "AzureADConfiguration.ClientId"
-        value: $(AzureADConfigurationClientId)
-      - name: "AzureADConfiguration.AutoTestClientId"
-        value: $(AzureADConfigurationAutoTestClientId)
-      - name: "AzureADConfiguration.ClientSecret"
-        value: $(AzureADConfigurationClientSecret)
-      - name: "AzureADConfiguration.AutoTestClientIdNoRole"
-        value: $(AzureADConfigurationAutoTestClientIdNoRole)
-      - name: "AzureADConfiguration.ClientSecretNoRole"
-        value: $(AzureADConfigurationClientSecretNoRole)
-    jobs:
-      - template: Deployment/templates/app-deploy.yml
-        parameters:
-          Environment: "vNextE2E"
-          ContinueEvenIfResourcesAreGettingDestroyed: ${{ parameters.ContinueEvenIfResourcesAreGettingDestroyed }}
-          AzureSubscription: "ShopFacade vNext-E2E - A.011.15.12 (5c4498ee-67cb-4316-a4b4-f4b8fb8beda9)"
-          Container: ${{variables.Container}} 
-          RunTests: false
-          AgentPoolNameApp: ${{ variables.DeploymentPool }}
-          SdkVersion: $(SdkVersion)
+  # - stage: vNextE2Edeploy
+  #   dependsOn:
+  #   - vNextIatdeploy
+  #   displayName: "vNextE2E Deploy (inc terraform, webapp deploy)"
+  #   condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/develop'))
+  #   variables:
+  #     - name: "AzureADConfiguration.TenantId"
+  #       value: $(AzureADConfigurationTenantId)
+  #     - name: "AzureADConfiguration.ClientId"
+  #       value: $(AzureADConfigurationClientId)
+  #     - name: "AzureADConfiguration.AutoTestClientId"
+  #       value: $(AzureADConfigurationAutoTestClientId)
+  #     - name: "AzureADConfiguration.ClientSecret"
+  #       value: $(AzureADConfigurationClientSecret)
+  #     - name: "AzureADConfiguration.AutoTestClientIdNoRole"
+  #       value: $(AzureADConfigurationAutoTestClientIdNoRole)
+  #     - name: "AzureADConfiguration.ClientSecretNoRole"
+  #       value: $(AzureADConfigurationClientSecretNoRole)
+  #   jobs:
+  #     - template: Deployment/templates/app-deploy.yml
+  #       parameters:
+  #         Environment: "vNextE2E"
+  #         ContinueEvenIfResourcesAreGettingDestroyed: ${{ parameters.ContinueEvenIfResourcesAreGettingDestroyed }}
+  #         AzureSubscription: "ShopFacade vNext-E2E - A.011.15.12 (5c4498ee-67cb-4316-a4b4-f4b8fb8beda9)"
+  #         Container: ${{variables.Container}} 
+  #         RunTests: false
+  #         AgentPoolNameApp: ${{ variables.DeploymentPool }}
+  #         SdkVersion: $(SdkVersion)
 
   - stage: IATdeploy
-    dependsOn:
-    - Devdeploy
+    # dependsOn:
+    # - Devdeploy
     displayName: "IAT Deploy (inc terraform, webapp deploy)"
-    condition: and(succeeded(), or(eq(variables['Build.SourceBranch'], 'refs/heads/main'),startsWith(variables['Build.SourceBranch'], 'refs/heads/release/')))
+    # condition: and(succeeded(), or(eq(variables['Build.SourceBranch'], 'refs/heads/main'),startsWith(variables['Build.SourceBranch'], 'refs/heads/release/')))
     variables:
       - name: "AzureADConfiguration.TenantId"
         value: $(AzureADConfigurationTenantId)
@@ -275,44 +275,44 @@ stages:
           AgentPoolNameApp: ${{ variables.DeploymentPool }}
           SdkVersion: $(SdkVersion)
 
-  - stage: PreProddeploy
-    dependsOn:
-    - IATdeploy
-    displayName: "PreProd Deploy (inc terraform, webapp deploy)"
-    condition: and(succeeded(), or(eq(variables['Build.SourceBranch'], 'refs/heads/main'),startsWith(variables['Build.SourceBranch'], 'refs/heads/release/')))
-    variables:
-      - name: "AzureADConfiguration.TenantId"
-        value: $(AzureADConfigurationTenantId)
-      - name: "AzureADConfiguration.ClientId"
-        value: $(AzureADConfigurationClientId)
-    jobs:
-      - template: Deployment/templates/app-deploy.yml
-        parameters:
-          Environment: "PreProd"
-          ContinueEvenIfResourcesAreGettingDestroyed: ${{ parameters.ContinueEvenIfResourcesAreGettingDestroyed }}
-          AzureSubscription: "ShopFacade PreProd - A.011.15.12 (63614f72-e0ce-4a9b-a3b0-c5d38fc6daf6)"
-          Container: ${{variables.Container}} 
-          RunTests: false
-          AgentPoolNameApp: ${{ variables.DeploymentPool }}
-          SdkVersion: $(SdkVersion)
+  # - stage: PreProddeploy
+  #   dependsOn:
+  #   - IATdeploy
+  #   displayName: "PreProd Deploy (inc terraform, webapp deploy)"
+  #   condition: and(succeeded(), or(eq(variables['Build.SourceBranch'], 'refs/heads/main'),startsWith(variables['Build.SourceBranch'], 'refs/heads/release/')))
+  #   variables:
+  #     - name: "AzureADConfiguration.TenantId"
+  #       value: $(AzureADConfigurationTenantId)
+  #     - name: "AzureADConfiguration.ClientId"
+  #       value: $(AzureADConfigurationClientId)
+  #   jobs:
+  #     - template: Deployment/templates/app-deploy.yml
+  #       parameters:
+  #         Environment: "PreProd"
+  #         ContinueEvenIfResourcesAreGettingDestroyed: ${{ parameters.ContinueEvenIfResourcesAreGettingDestroyed }}
+  #         AzureSubscription: "ShopFacade PreProd - A.011.15.12 (63614f72-e0ce-4a9b-a3b0-c5d38fc6daf6)"
+  #         Container: ${{variables.Container}} 
+  #         RunTests: false
+  #         AgentPoolNameApp: ${{ variables.DeploymentPool }}
+  #         SdkVersion: $(SdkVersion)
 
-  - stage: Livedeploy
-    dependsOn:
-    - PreProddeploy
-    displayName: "Live Deploy (inc terraform, webapp deploy)"
-    condition: and(succeeded(), or(eq(variables['Build.SourceBranch'], 'refs/heads/main'),startsWith(variables['Build.SourceBranch'], 'refs/heads/release/')))
-    variables:
-      - name: "AzureADConfiguration.TenantId"
-        value: $(AzureADConfigurationTenantId)
-      - name: "AzureADConfiguration.ClientId"
-        value: $(AzureADConfigurationClientId)
-    jobs:
-      - template: Deployment/templates/app-deploy.yml
-        parameters:
-          Environment: "Live"
-          ContinueEvenIfResourcesAreGettingDestroyed: ${{ parameters.ContinueEvenIfResourcesAreGettingDestroyed }}
-          AzureSubscription: "ShopFacade Live - A.011.15.12 (cdd11fe0-f5ac-4f8f-b960-f0bdce684595)"
-          Container: ${{variables.Container}} 
-          RunTests: false
-          AgentPoolNameApp: ${{ variables.DeploymentPool }}
-          RetainPipeline: true
+  # - stage: Livedeploy
+  #   dependsOn:
+  #   - PreProddeploy
+  #   displayName: "Live Deploy (inc terraform, webapp deploy)"
+  #   condition: and(succeeded(), or(eq(variables['Build.SourceBranch'], 'refs/heads/main'),startsWith(variables['Build.SourceBranch'], 'refs/heads/release/')))
+  #   variables:
+  #     - name: "AzureADConfiguration.TenantId"
+  #       value: $(AzureADConfigurationTenantId)
+  #     - name: "AzureADConfiguration.ClientId"
+  #       value: $(AzureADConfigurationClientId)
+  #   jobs:
+  #     - template: Deployment/templates/app-deploy.yml
+  #       parameters:
+  #         Environment: "Live"
+  #         ContinueEvenIfResourcesAreGettingDestroyed: ${{ parameters.ContinueEvenIfResourcesAreGettingDestroyed }}
+  #         AzureSubscription: "ShopFacade Live - A.011.15.12 (cdd11fe0-f5ac-4f8f-b960-f0bdce684595)"
+  #         Container: ${{variables.Container}} 
+  #         RunTests: false
+  #         AgentPoolNameApp: ${{ variables.DeploymentPool }}
+  #         RetainPipeline: true
