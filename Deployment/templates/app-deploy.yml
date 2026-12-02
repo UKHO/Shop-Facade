@@ -34,6 +34,9 @@ parameters:
 - name: RetainPipeline
   type: boolean
   default: false
+- name: deployedService
+  type: string
+  default: 'ShopFacade'
 
 jobs:
 - deployment: DeployTerraform
@@ -171,6 +174,7 @@ jobs:
     parameters:
       serviceConnection: 'addse2eauto Test - A.011.13'
       environment: ${{ parameters.RunAddsTests }}
+      deployedService: ${{ parameters.deployedService }}
       dependsOn:
       - DeployApp
 
