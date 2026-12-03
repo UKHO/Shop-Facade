@@ -186,35 +186,35 @@ stages:
   #         AgentPoolNameApp: ${{ variables.DeploymentPool }}
   #         SdkVersion: $(SdkVersion)          
 
-  - stage: vNextIatdeploy
-    # dependsOn:
-    # - Devdeploy
-    displayName: "vNextIat Deploy (inc terraform, webapp deploy)"
-    # condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/develop'))
-    variables:
-      - name: "AzureADConfiguration.TenantId"
-        value: $(AzureADConfigurationTenantId)
-      - name: "AzureADConfiguration.ClientId"
-        value: $(AzureADConfigurationClientId)
-      - name: "AzureADConfiguration.AutoTestClientId"
-        value: $(AzureADConfigurationAutoTestClientId)
-      - name: "AzureADConfiguration.ClientSecret"
-        value: $(AzureADConfigurationClientSecret)
-      - name: "AzureADConfiguration.AutoTestClientIdNoRole"
-        value: $(AzureADConfigurationAutoTestClientIdNoRole)
-      - name: "AzureADConfiguration.ClientSecretNoRole"
-        value: $(AzureADConfigurationClientSecretNoRole)
-    jobs:
-      - template: Deployment/templates/app-deploy.yml
-        parameters:
-          Environment: "vNextIAT"
-          ContinueEvenIfResourcesAreGettingDestroyed: ${{ parameters.ContinueEvenIfResourcesAreGettingDestroyed }}
-          AzureSubscription: "ShopFacade vNext-IAT - A.011.15.12 (13917923-6e3a-47de-98b6-ea628e469374)"
-          Container: ${{variables.Container}} 
-          RunTests: false
-          RunAddsTests: 'vNextIAT'
-          AgentPoolNameApp: ${{ variables.DeploymentPool }}
-          SdkVersion: $(SdkVersion)
+  # - stage: vNextIatdeploy
+  #   # dependsOn:
+  #   # - Devdeploy
+  #   displayName: "vNextIat Deploy (inc terraform, webapp deploy)"
+  #   # condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/develop'))
+  #   variables:
+  #     - name: "AzureADConfiguration.TenantId"
+  #       value: $(AzureADConfigurationTenantId)
+  #     - name: "AzureADConfiguration.ClientId"
+  #       value: $(AzureADConfigurationClientId)
+  #     - name: "AzureADConfiguration.AutoTestClientId"
+  #       value: $(AzureADConfigurationAutoTestClientId)
+  #     - name: "AzureADConfiguration.ClientSecret"
+  #       value: $(AzureADConfigurationClientSecret)
+  #     - name: "AzureADConfiguration.AutoTestClientIdNoRole"
+  #       value: $(AzureADConfigurationAutoTestClientIdNoRole)
+  #     - name: "AzureADConfiguration.ClientSecretNoRole"
+  #       value: $(AzureADConfigurationClientSecretNoRole)
+  #   jobs:
+  #     - template: Deployment/templates/app-deploy.yml
+  #       parameters:
+  #         Environment: "vNextIAT"
+  #         ContinueEvenIfResourcesAreGettingDestroyed: ${{ parameters.ContinueEvenIfResourcesAreGettingDestroyed }}
+  #         AzureSubscription: "ShopFacade vNext-IAT - A.011.15.12 (13917923-6e3a-47de-98b6-ea628e469374)"
+  #         Container: ${{variables.Container}} 
+  #         RunTests: false
+  #         RunAddsTests: 'vNextIAT'
+  #         AgentPoolNameApp: ${{ variables.DeploymentPool }}
+  #         SdkVersion: $(SdkVersion)
 
   # - stage: vNextE2Edeploy
   #   dependsOn:
