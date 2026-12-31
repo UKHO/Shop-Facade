@@ -57,6 +57,12 @@ variable "dns_zone_rg" {
   default = null
 }
 
+variable "rbac_authorization_enabled" {
+  type        = bool
+  default     = false
+  description = "Switch Key Vault permission model from Access Policies to Azure RBAC."
+}
+
 variable "enablePrivateEndpoint" {
   type        = bool
   default     = true

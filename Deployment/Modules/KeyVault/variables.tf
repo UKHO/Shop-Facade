@@ -27,6 +27,11 @@ variable "secrets" {
   type = map(string)
 }
 
+variable "rbac_authorization_enabled" {
+  type    = bool
+  default = false
+}
+
 variable "tags" {
 
 }

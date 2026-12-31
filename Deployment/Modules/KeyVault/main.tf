@@ -7,6 +7,7 @@ resource "azurerm_key_vault" "kv" {
   enabled_for_disk_encryption = true
   tenant_id                   = var.tenant_id
   sku_name                    = "standard"
+  rbac_authorization_enabled  = var.rbac_authorization_enabled
   tags                        = var.tags
 
 }
@@ -49,6 +50,38 @@ resource "azurerm_key_vault_access_policy" "kv_read_access" {
   ]
 }
 
+# RBAC role assignments (created alongside access policies; effective once rbac_authorization_enabled = true)
+# Access policies above are temporarily retained for rollback.
+resource "azurerm_role_assignment" "kv_terraform_secrets_officer" {
+  scope                = azurerm_key_vault.kv.id
+  role_definition_name = "Key Vault Secrets Officer"
+  principal_id         = data.azurerm_client_config.current.object_id
+  principal_type       = "ServicePrincipal"
+}
+
+resource "azurerm_role_assignment" "kv_terraform_crypto_officer" {
+  scope                = azurerm_key_vault.kv.id
+  role_definition_name = "Key Vault Crypto Officer"
+  principal_id         = data.azurerm_client_config.current.object_id
+  principal_type       = "ServicePrincipal"
+}
+
+resource "azurerm_role_assignment" "kv_read_secrets_user" {
+  for_each             = var.read_access_objects
+  scope                = azurerm_key_vault.kv.id
+  role_definition_name = "Key Vault Secrets User"
+  principal_id         = each.value
+  principal_type       = "ServicePrincipal"
+}
+
+resource "azurerm_role_assignment" "kv_read_crypto_user" {
+  for_each             = var.read_access_objects
+  scope                = azurerm_key_vault.kv.id
+  role_definition_name = "Key Vault Crypto User"
+  principal_id         = each.value
+  principal_type       = "ServicePrincipal"
+}
+
 resource "azurerm_key_vault_secret" "passed_in_secrets" {
   count        = length(var.secrets)
   name         = keys(var.secrets)[count.index]
@@ -56,5 +89,8 @@ resource "azurerm_key_vault_secret" "passed_in_secrets" {
   key_vault_id = azurerm_key_vault.kv.id
   tags         = var.tags
 
-  depends_on = [azurerm_key_vault_access_policy.kv_access_terraform]
+  depends_on = [
+    azurerm_key_vault_access_policy.kv_access_terraform,
+    azurerm_role_assignment.kv_terraform_secrets_officer
+  ]
 }
