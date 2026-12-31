@@ -65,7 +65,7 @@ module "key_vault" {
   tenant_id           = module.webapp_service.web_app_tenant_id
   location            = azurerm_resource_group.rg.location
   read_access_objects        = local.kv_read_access_list
-  rbac_authorization_enabled = var.rbac_authorization_enabled
+  rbac_authorization_enabled = lower(trimspace(var.rbac_authorization_enabled)) == "true"
   secrets = {
     "EventHubLoggingConfiguration--ConnectionString" = module.eventhub.log_primary_connection_string
     "EventHubLoggingConfiguration--EntityPath"       = module.eventhub.entity_path
